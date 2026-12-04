@@ -3,6 +3,8 @@ import fr from "./fr";
 const translations: typeof fr = {
   anchorCopyTitle: "Copy the link to this paragraph.",
   anchorCopied: "Link copied",
+  copyCode: "Copy",
+  codeCopied: "Copied",
   successMessage: "Request sent",
   heroBanner: {
     title: "The 100% french password manager",

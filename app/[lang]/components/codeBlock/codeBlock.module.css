@@ -1,3 +1,26 @@
+.wrapper {
+  position: relative;
+}
+
 .code {
   overflow-x: auto;
+}
+
+.copyButton {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 1;
+  padding: 3px 10px;
+  font-size: 0.8em;
+  color: var(--primary);
+  background-color: white;
+  border: 1px solid var(--primary);
+  border-radius: 100px;
+  cursor: pointer;
+}
+
+.copyButton:hover {
+  color: white;
+  background-color: var(--primary);
 }

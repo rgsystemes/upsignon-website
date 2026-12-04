@@ -1,6 +1,8 @@
 const translations = {
   anchorCopyTitle: "Copier le lien vers ce paragraphe.",
   anchorCopied: "Lien copié",
+  copyCode: "Copier",
+  codeCopied: "Copié",
   successMessage: "Demande envoyée",
   heroBanner: {
     title: "Le gestionnaire de mots de passe 100% français",
