@@ -244,6 +244,7 @@ const translations: typeof fr = {
       "Download UpSignOn and its browser extensions on Windows, macOS, Linux, iOS and Android and on Chrome, Edge, Firefox and Safari.",
     pageTitle: "Donwloads (free)",
     appTitle: "1 - Download the app",
+    downloadAction: "Download",
     windowsOtherOptions: "Other download options & GPO",
     linuxOtherOptions: "Instructions and versions",
     browserExtensionTitle: "2 - Download the browser extension",
