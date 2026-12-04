@@ -243,6 +243,7 @@ const translations = {
       "Téléchargez UpSignOn et ses extensions de navigateur sur Windows, macOS, Linux, iOS et Android et sur Chrome, Edge, Firefox et Safari.",
     pageTitle: "Téléchargements (gratuits)",
     appTitle: "1 - Téléchargez l'application",
+    downloadAction: "Télécharger",
     windowsOtherOptions: "Autres options de téléchargement & GPO",
     linuxOtherOptions: "Instructions et versions",
     browserExtensionTitle: "2 - Téléchargez l'extension de navigateur",
