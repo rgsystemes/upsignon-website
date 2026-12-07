@@ -7,6 +7,7 @@ import { localizedLink } from "../../../components/localizedLink/LocalizedLink";
 import {
   uninstallCommandsFR,
   uninstallCommandsEN,
+  ScenarioCommands,
   uninstallScriptFR,
   uninstallScriptEN,
   productCodeScript,
@@ -96,7 +97,7 @@ function FRWindowsUninstall() {
         <code>msiexec /x</code> attend le <code>{"{ProductCode}"}</code> du produit installé, qui change à chaque
         version :
       </p>
-      <CodeBlock name="msiexec">{uninstallCommandsFR}</CodeBlock>
+      <ScenarioCommands commands={uninstallCommandsFR} />
       <p>
         Vous pouvez retrouver le <code>{"{ProductCode}"}</code> avec cette commande PowerShell (colonne{" "}
         <code>PSChildName</code>) :
@@ -154,7 +155,7 @@ function ENWindowsUninstall() {
         <code>msiexec /x</code> expects the <code>{"{ProductCode}"}</code> of the installed product, which changes with
         every version:
       </p>
-      <CodeBlock name="msiexec">{uninstallCommandsEN}</CodeBlock>
+      <ScenarioCommands commands={uninstallCommandsEN} />
       <p>
         You can find the <code>{"{ProductCode}"}</code> with this PowerShell command (<code>PSChildName</code> column):
       </p>

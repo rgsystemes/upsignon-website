@@ -9,6 +9,7 @@ import {
   scenarioMachineCommand,
   scenarioUserCommand,
   scenarioUpdateCommand,
+  ScenarioCommands,
   gpoInstallScriptFR,
   gpoInstallScriptEN,
   machineInstallDir,
@@ -191,96 +192,135 @@ function FRWindowsScriptDeployment() {
         <LinkToAnchor id={anchors.deploymentExamples}>Scénarios et scripts de déploiement</LinkToAnchor>
       </h2>
       <p>
-        Les commandes ci-dessous sont utilisables telles quelles dans un script, dans SCCM ou dans Intune. Ajoutez-y les
+        Les commandes ci-dessous sont utilisables telles quelles dans un script, dans SCCM ou dans Intune (variante «
+        cmd » pour l’invite de commandes et les fichiers .bat, variante « PowerShell » pour PowerShell). Ajoutez-y les
         propriétés optionnelles dont vous avez besoin (<code>AUTO_UPDATE=0</code>,{" "}
         <code>CREATE_DESKTOP_SHORTCUT=0</code>
         ...).
       </p>
 
-      <h3>Forcer l’installation au niveau de la machine</h3>
-      <p>
-        Une seule installation, pour tous les utilisateurs de l’ordinateur. C’est le scénario recommandé pour un parc
-        géré. À exécuter avec des droits administrateur ou en tant que SYSTEM (script de démarrage d’ordinateur, SCCM,
-        Intune) :
-      </p>
-      <CodeBlock name="msiexec">{scenarioMachineCommand}</CodeBlock>
-      <ul className={styles.ul}>
-        <li>
-          <code>ALLUSERS=1</code> est obligatoire dans ce scénario : il garantit l’installation machine quel que soit le
-          compte qui exécute la commande.
-        </li>
-        <li>Une installation machine existante est mise à jour.</li>
-        <li>
-          Les installations utilisateur existantes sont retirées de tous les profils ; leurs données, leurs épingles et
-          leur configuration sont conservées.
-        </li>
-      </ul>
+      <details className={styles.scenario}>
+        <summary><h3>Forcer l’installation au niveau de la machine</h3></summary>
+        <p>
+          Une seule installation, pour tous les utilisateurs de l’ordinateur. C’est le scénario recommandé pour un parc
+          géré. À exécuter avec des droits administrateur ou en tant que SYSTEM (script de démarrage d’ordinateur, SCCM,
+          Intune) :
+        </p>
+        <ScenarioCommands commands={scenarioMachineCommand} />
+        <ul className={styles.ul}>
+          <li>
+            <code>ALLUSERS=1</code> est obligatoire dans ce scénario : il garantit l’installation machine quel que soit le
+            compte qui exécute la commande.
+          </li>
+          <li>Une installation machine existante est mise à jour.</li>
+          <li>
+            Les installations utilisateur existantes sont retirées de tous les profils ; leurs données, leurs épingles et
+            leur configuration sont conservées.
+          </li>
+        </ul>
+      </details>
 
-      <h3>Installer l’application dans le profil de chaque utilisateur</h3>
-      <p>
-        Une installation utilisateur par utilisateur. À exécuter dans la session de chaque utilisateur (par exemple en
-        script d’ouverture de session), que le compte soit administrateur ou non :
-      </p>
-      <CodeBlock name="msiexec">{scenarioUserCommand}</CodeBlock>
-      <ul className={styles.ul}>
-        <li>
-          <code>ALLUSERS=2 MSIINSTALLPERUSER=1</code> : installation utilisateur, même si le compte est
-          administrateur.
-        </li>
-        <li>
-          Si une installation machine existe déjà sur l’ordinateur, l’installation utilisateur est impossible : le MSI
-          met à jour l’installation machine si le compte est administrateur, sinon la commande échoue faute de droits
-          administrateur.
-        </li>
-      </ul>
+      <details className={styles.scenario}>
+        <summary><h3>Installer l’application dans le profil de chaque utilisateur</h3></summary>
+        <p>
+          Une installation utilisateur par utilisateur. À exécuter dans la session de chaque utilisateur (par exemple en
+          script d’ouverture de session), que le compte soit administrateur ou non :
+        </p>
+        <ScenarioCommands commands={scenarioUserCommand} />
+        <ul className={styles.ul}>
+          <li>
+            <code>ALLUSERS=2 MSIINSTALLPERUSER=1</code> : installation utilisateur, même si le compte est
+            administrateur.
+          </li>
+          <li>
+            Si une installation machine existe déjà sur l’ordinateur, l’installation utilisateur est impossible : le MSI
+            met à jour l’installation machine si le compte est administrateur, sinon la commande échoue faute de droits
+            administrateur.
+          </li>
+        </ul>
+      </details>
 
-      <h3>Mettre à jour l’installation existante en gardant sa configuration</h3>
-      <p>Sans aucune propriété, le MSI met à jour l’installation existante et reprend :</p>
-      <ul className={styles.ul}>
-        <li>son mode (machine ou utilisateur) et son dossier ;</li>
-        <li>
-          les valeurs de <code>PROCONFIGURL</code> et <code>AUTO_UPDATE</code> utilisées pour l’installation existante ;
-        </li>
-        <li>les raccourcis et les épingles (un raccourci supprimé par l’utilisateur n’est pas recréé).</li>
-      </ul>
-      <CodeBlock name="msiexec">{scenarioUpdateCommand}</CodeBlock>
-      <ul className={styles.ul}>
-        <li>Installation machine : à exécuter avec des droits administrateur ou en tant que SYSTEM.</li>
-        <li>
-          Installation utilisateur : à exécuter dans la session de l’utilisateur. Exécutée en tant que SYSTEM ou sous un
-          autre compte administrateur, la commande ne voit pas l’installation utilisateur : elle fait une installation
-          machine, qui remplace les installations utilisateur.
-        </li>
-        <li>
-          Avec <code>AUTO_UPDATE=1</code>, l’application propose déjà elle-même les mises à jour à l’utilisateur.
-        </li>
-      </ul>
+      <details className={styles.scenario}>
+        <summary><h3>Installer l’application pour l’utilisateur courant</h3></summary>
+        <p>
+          Pour installer l’application dans votre propre profil, sans passer par l’assistant d’installation, ouvrez une
+          invite de commandes ou PowerShell dans le dossier contenant le fichier MSI, avec votre compte habituel (pas
+          besoin de « Exécuter en tant qu’administrateur »), puis exécutez la commande correspondant à votre
+          interpréteur de commandes (c’est la même commande que dans le scénario précédent) :
+        </p>
+        <ScenarioCommands commands={scenarioUserCommand} />
+        <ul className={styles.ul}>
+          <li>
+            <code>ALLUSERS=2 MSIINSTALLPERUSER=1</code> garantit une installation dans le profil de l’utilisateur courant
+            uniquement (voir les <AnchorRef id={anchors.locations}>emplacements</AnchorRef>), que votre compte soit
+            administrateur ou non. Sans ces propriétés, le MSI choisit lui-même le mode d’installation, et peut faire une
+            installation machine si la console est lancée en tant qu’administrateur.
+          </li>
+          <li>
+            Le journal d’installation est écrit dans le dossier temporaire de l’utilisateur :{" "}
+            <code>%TEMP%\UpSignOn-install.log</code>. La variable <code>%TEMP%</code> n’est développée que par l’invite de
+            commandes ; dans PowerShell, c’est <code>$env:TEMP</code>, utilisé dans la commande PowerShell ci-dessus.
+            <code> | Out-Null</code> fait attendre la fin de l’installation à PowerShell, qui rend sinon la main
+            immédiatement, et renseigne <code>$LASTEXITCODE</code>.
+          </li>
+          <li>
+            Si une installation machine existe déjà sur l’ordinateur, l’installation utilisateur est impossible (voir le
+            scénario précédent).
+          </li>
+        </ul>
+      </details>
 
-      <h3>Script de déploiement par GPO</h3>
-      <p>
-        Le déploiement de logiciel intégré aux GPO (« Installation de logiciel ») ne permet pas de passer des propriétés
-        au MSI. Utilisez plutôt un script de démarrage d’ordinateur, qui applique le premier scénario (installation
-        machine) avec vos propriétés, uniquement si la version installée est plus ancienne que celle du fichier MSI :
-      </p>
-      <ol className={styles.ul}>
-        <li>
-          Déposez <code>UpSignOn-latest-installer.msi</code> sur un partage lisible par les comptes ordinateurs (groupe
-          « Ordinateurs du domaine »).
-        </li>
-        <li>Adaptez les constantes en haut du script ci-dessous et enregistrez-le en UTF-8 avec BOM.</li>
-        <li>
-          Dans la console de gestion des stratégies de groupe : Configuration ordinateur &gt; Stratégies &gt; Paramètres
-          Windows &gt; Scripts (démarrage/arrêt) &gt; Démarrage &gt; onglet « Scripts PowerShell », ajoutez le script.
-          Si la stratégie d’exécution PowerShell de vos postes bloque le script, ajoutez-le plutôt dans l’onglet «
-          Scripts » avec le nom <code>powershell.exe</code> et les paramètres{" "}
-          <code>-NoProfile -ExecutionPolicy Bypass -File \\srv\partage$\UpSignOn\upsignon-install.ps1</code>.
-        </li>
-        <li>
-          Le script s’exécute en tant que SYSTEM à chaque démarrage. Son journal d’installation est dans{" "}
-          <code>C:\Windows\Temp\UpSignOn-msi-install.log</code>.
-        </li>
-      </ol>
-      <CodeBlock name="upsignon-install.ps1">{gpoInstallScriptFR}</CodeBlock>
+      <details className={styles.scenario}>
+        <summary><h3>Mettre à jour l’installation existante en gardant sa configuration</h3></summary>
+        <p>Sans aucune propriété, le MSI met à jour l’installation existante et reprend :</p>
+        <ul className={styles.ul}>
+          <li>son mode (machine ou utilisateur) et son dossier ;</li>
+          <li>
+            les valeurs de <code>PROCONFIGURL</code> et <code>AUTO_UPDATE</code> utilisées pour l’installation existante ;
+          </li>
+          <li>les raccourcis et les épingles (un raccourci supprimé par l’utilisateur n’est pas recréé).</li>
+        </ul>
+        <ScenarioCommands commands={scenarioUpdateCommand} />
+        <ul className={styles.ul}>
+          <li>Installation machine : à exécuter avec des droits administrateur ou en tant que SYSTEM.</li>
+          <li>
+            Installation utilisateur : à exécuter dans la session de l’utilisateur. Exécutée en tant que SYSTEM ou sous un
+            autre compte administrateur, la commande ne voit pas l’installation utilisateur : elle fait une installation
+            machine, qui remplace les installations utilisateur.
+          </li>
+          <li>
+            Avec <code>AUTO_UPDATE=1</code>, l’application propose déjà elle-même les mises à jour à l’utilisateur.
+          </li>
+        </ul>
+      </details>
+
+      <details className={styles.scenario}>
+        <summary><h3>Script de déploiement par GPO</h3></summary>
+        <p>
+          Le déploiement de logiciel intégré aux GPO (« Installation de logiciel ») ne permet pas de passer des propriétés
+          au MSI. Utilisez plutôt un script de démarrage d’ordinateur, qui applique le premier scénario (installation
+          machine) avec vos propriétés, uniquement si la version installée est plus ancienne que celle du fichier MSI :
+        </p>
+        <ol className={styles.ul}>
+          <li>
+            Déposez <code>UpSignOn-latest-installer.msi</code> sur un partage lisible par les comptes ordinateurs (groupe
+            « Ordinateurs du domaine »).
+          </li>
+          <li>Adaptez les constantes en haut du script ci-dessous et enregistrez-le en UTF-8 avec BOM.</li>
+          <li>
+            Dans la console de gestion des stratégies de groupe : Configuration ordinateur &gt; Stratégies &gt; Paramètres
+            Windows &gt; Scripts (démarrage/arrêt) &gt; Démarrage &gt; onglet « Scripts PowerShell », ajoutez le script.
+            Si la stratégie d’exécution PowerShell de vos postes bloque le script, ajoutez-le plutôt dans l’onglet «
+            Scripts » avec le nom <code>powershell.exe</code> et les paramètres{" "}
+            <code>-NoProfile -ExecutionPolicy Bypass -File \\srv\partage$\UpSignOn\upsignon-install.ps1</code>.
+          </li>
+          <li>
+            Le script s’exécute en tant que SYSTEM à chaque démarrage. Son journal d’installation est dans{" "}
+            <code>C:\Windows\Temp\UpSignOn-msi-install.log</code>.
+          </li>
+        </ol>
+        <CodeBlock name="upsignon-install.ps1">{gpoInstallScriptFR}</CodeBlock>
+      </details>
 
       <h2>
         <LinkToAnchor id={anchors.locations}>Emplacements de l’installation et des données</LinkToAnchor>
@@ -312,7 +352,8 @@ function FRWindowsScriptDeployment() {
         <li>
           Journaux : <code>%TEMP%\UpSignOn-msi-actions.log</code> pour les actions du MSI (<code>C:\Windows\Temp</code>{" "}
           ou <code>C:\Windows\SystemTemp</code> pour une installation lancée en tant que SYSTEM),{" "}
-          <code>%TEMP%\UpSignOn by Septeo (msi)-updater.log</code> pour les mises à jour automatiques.
+          <code>%TEMP%\UpSignOn by Septeo (msi)-updater.log</code> pour les mises à jour automatiques. <code>%TEMP%</code>{" "}
+          est le dossier temporaire de l’utilisateur (<code>$env:TEMP</code> dans PowerShell).
         </li>
       </ul>
 
@@ -465,93 +506,131 @@ function ENWindowsScriptDeployment() {
         <LinkToAnchor id={anchors.deploymentExamples}>Deployment scenarios and scripts</LinkToAnchor>
       </h2>
       <p>
-        The commands below can be used as is in a script, in SCCM or in Intune. Add the optional properties you need (
+        The commands below can be used as is in a script, in SCCM or in Intune (“cmd” variant for the command prompt
+        and .bat files, “PowerShell” variant for PowerShell). Add the optional properties you need (
         <code>AUTO_UPDATE=0</code>, <code>CREATE_DESKTOP_SHORTCUT=0</code>...).
       </p>
 
-      <h3>Force the per-machine installation</h3>
-      <p>
-        A single installation, for all the users of the computer. This is the recommended scenario for a managed fleet.
-        To run with administrator rights or as SYSTEM (computer startup script, SCCM, Intune):
-      </p>
-      <CodeBlock name="msiexec">{scenarioMachineCommand}</CodeBlock>
-      <ul className={styles.ul}>
-        <li>
-          <code>ALLUSERS=1</code> is mandatory in this scenario: it guarantees the per-machine installation whatever the
-          account running the command.
-        </li>
-        <li>An existing per-machine installation is updated.</li>
-        <li>
-          The existing per-user installations are removed from every profile; their data, pins and configuration are
-          kept.
-        </li>
-      </ul>
+      <details className={styles.scenario}>
+        <summary><h3>Force the per-machine installation</h3></summary>
+        <p>
+          A single installation, for all the users of the computer. This is the recommended scenario for a managed fleet.
+          To run with administrator rights or as SYSTEM (computer startup script, SCCM, Intune):
+        </p>
+        <ScenarioCommands commands={scenarioMachineCommand} />
+        <ul className={styles.ul}>
+          <li>
+            <code>ALLUSERS=1</code> is mandatory in this scenario: it guarantees the per-machine installation whatever the
+            account running the command.
+          </li>
+          <li>An existing per-machine installation is updated.</li>
+          <li>
+            The existing per-user installations are removed from every profile; their data, pins and configuration are
+            kept.
+          </li>
+        </ul>
+      </details>
 
-      <h3>Install the application in the profile of each user</h3>
-      <p>
-        One per-user installation per user. To run in the session of each user (for instance as a logon script),
-        whether the account is an administrator or not:
-      </p>
-      <CodeBlock name="msiexec">{scenarioUserCommand}</CodeBlock>
-      <ul className={styles.ul}>
-        <li>
-          <code>ALLUSERS=2 MSIINSTALLPERUSER=1</code>: per-user installation, even when the account is an
-          administrator.
-        </li>
-        <li>
-          If a per-machine installation already exists on the computer, the per-user installation is impossible: the
-          MSI updates the per-machine installation when the account is an administrator, otherwise the command fails
-          for lack of administrator rights.
-        </li>
-      </ul>
+      <details className={styles.scenario}>
+        <summary><h3>Install the application in the profile of each user</h3></summary>
+        <p>
+          One per-user installation per user. To run in the session of each user (for instance as a logon script),
+          whether the account is an administrator or not:
+        </p>
+        <ScenarioCommands commands={scenarioUserCommand} />
+        <ul className={styles.ul}>
+          <li>
+            <code>ALLUSERS=2 MSIINSTALLPERUSER=1</code>: per-user installation, even when the account is an
+            administrator.
+          </li>
+          <li>
+            If a per-machine installation already exists on the computer, the per-user installation is impossible: the
+            MSI updates the per-machine installation when the account is an administrator, otherwise the command fails
+            for lack of administrator rights.
+          </li>
+        </ul>
+      </details>
 
-      <h3>Update the existing installation, keeping its configuration</h3>
-      <p>Without any property, the MSI updates the existing installation and keeps:</p>
-      <ul className={styles.ul}>
-        <li>its scope (per-machine or per-user) and its folder;</li>
-        <li>
-          the values of <code>PROCONFIGURL</code> and <code>AUTO_UPDATE</code> used for the existing installation;
-        </li>
-        <li>the shortcuts and the pins (a shortcut deleted by the user is not created again).</li>
-      </ul>
-      <CodeBlock name="msiexec">{scenarioUpdateCommand}</CodeBlock>
-      <ul className={styles.ul}>
-        <li>Per-machine installation: to run with administrator rights or as SYSTEM.</li>
-        <li>
-          Per-user installation: to run in the user’s session. Run as SYSTEM or under another administrator account, the
-          command does not see the per-user installation: it makes a per-machine installation, which replaces the
-          per-user installations.
-        </li>
-        <li>
-          With <code>AUTO_UPDATE=1</code>, the application already offers the updates to the user by itself.
-        </li>
-      </ul>
+      <details className={styles.scenario}>
+        <summary><h3>Install the application for the current user</h3></summary>
+        <p>
+          To install the application in your own profile, without going through the installation wizard, open a command
+          prompt or PowerShell in the folder containing the MSI file, with your usual account (no need for “Run as
+          administrator”), then run the command matching your shell (it is the same command as in the previous
+          scenario):
+        </p>
+        <ScenarioCommands commands={scenarioUserCommand} />
+        <ul className={styles.ul}>
+          <li>
+            <code>ALLUSERS=2 MSIINSTALLPERUSER=1</code> guarantees an installation in the profile of the current user only
+            (see the <AnchorRef id={anchors.locations}>locations</AnchorRef>), whether your account is an administrator or
+            not. Without these properties, the MSI chooses the installation scope itself, and may perform a per-machine
+            installation when the console runs as administrator.
+          </li>
+          <li>
+            The installation log is written to the temporary folder of the user: <code>%TEMP%\UpSignOn-install.log</code>.
+            The <code>%TEMP%</code> variable is only expanded by the command prompt; in PowerShell it is{" "}
+            <code>$env:TEMP</code>, used in the PowerShell command above. <code>| Out-Null</code> makes PowerShell wait for
+            the end of the installation, since it otherwise returns immediately, and fills <code>$LASTEXITCODE</code>.
+          </li>
+          <li>
+            If a per-machine installation already exists on the computer, the per-user installation is impossible (see
+            the previous scenario).
+          </li>
+        </ul>
+      </details>
 
-      <h3>GPO deployment script</h3>
-      <p>
-        The software deployment built into GPOs (“Software installation”) cannot pass properties to the MSI. Use a
-        computer startup script instead, which applies the first scenario (per-machine installation) with your
-        properties, only when the installed version is older than the one of the MSI file:
-      </p>
-      <ol className={styles.ul}>
-        <li>
-          Put <code>UpSignOn-latest-installer.msi</code> on a share readable by the computer accounts (“Domain
-          Computers” group).
-        </li>
-        <li>Adapt the constants at the top of the script below and save it as UTF-8 with BOM.</li>
-        <li>
-          In the Group Policy Management console: Computer Configuration &gt; Policies &gt; Windows Settings &gt;
-          Scripts (Startup/Shutdown) &gt; Startup &gt; “PowerShell Scripts” tab, add the script. If the PowerShell
-          execution policy of your computers blocks the script, add it in the “Scripts” tab instead, with the name{" "}
-          <code>powershell.exe</code> and the parameters{" "}
-          <code>-NoProfile -ExecutionPolicy Bypass -File \\srv\share$\UpSignOn\upsignon-install.ps1</code>.
-        </li>
-        <li>
-          The script runs as SYSTEM at each startup. Its installation log is in{" "}
-          <code>C:\Windows\Temp\UpSignOn-msi-install.log</code>.
-        </li>
-      </ol>
-      <CodeBlock name="upsignon-install.ps1">{gpoInstallScriptEN}</CodeBlock>
+      <details className={styles.scenario}>
+        <summary><h3>Update the existing installation, keeping its configuration</h3></summary>
+        <p>Without any property, the MSI updates the existing installation and keeps:</p>
+        <ul className={styles.ul}>
+          <li>its scope (per-machine or per-user) and its folder;</li>
+          <li>
+            the values of <code>PROCONFIGURL</code> and <code>AUTO_UPDATE</code> used for the existing installation;
+          </li>
+          <li>the shortcuts and the pins (a shortcut deleted by the user is not created again).</li>
+        </ul>
+        <ScenarioCommands commands={scenarioUpdateCommand} />
+        <ul className={styles.ul}>
+          <li>Per-machine installation: to run with administrator rights or as SYSTEM.</li>
+          <li>
+            Per-user installation: to run in the user’s session. Run as SYSTEM or under another administrator account, the
+            command does not see the per-user installation: it makes a per-machine installation, which replaces the
+            per-user installations.
+          </li>
+          <li>
+            With <code>AUTO_UPDATE=1</code>, the application already offers the updates to the user by itself.
+          </li>
+        </ul>
+      </details>
+
+      <details className={styles.scenario}>
+        <summary><h3>GPO deployment script</h3></summary>
+        <p>
+          The software deployment built into GPOs (“Software installation”) cannot pass properties to the MSI. Use a
+          computer startup script instead, which applies the first scenario (per-machine installation) with your
+          properties, only when the installed version is older than the one of the MSI file:
+        </p>
+        <ol className={styles.ul}>
+          <li>
+            Put <code>UpSignOn-latest-installer.msi</code> on a share readable by the computer accounts (“Domain
+            Computers” group).
+          </li>
+          <li>Adapt the constants at the top of the script below and save it as UTF-8 with BOM.</li>
+          <li>
+            In the Group Policy Management console: Computer Configuration &gt; Policies &gt; Windows Settings &gt;
+            Scripts (Startup/Shutdown) &gt; Startup &gt; “PowerShell Scripts” tab, add the script. If the PowerShell
+            execution policy of your computers blocks the script, add it in the “Scripts” tab instead, with the name{" "}
+            <code>powershell.exe</code> and the parameters{" "}
+            <code>-NoProfile -ExecutionPolicy Bypass -File \\srv\share$\UpSignOn\upsignon-install.ps1</code>.
+          </li>
+          <li>
+            The script runs as SYSTEM at each startup. Its installation log is in{" "}
+            <code>C:\Windows\Temp\UpSignOn-msi-install.log</code>.
+          </li>
+        </ol>
+        <CodeBlock name="upsignon-install.ps1">{gpoInstallScriptEN}</CodeBlock>
+      </details>
 
       <h2>
         <LinkToAnchor id={anchors.locations}>Installation and data locations</LinkToAnchor>
@@ -584,7 +663,8 @@ function ENWindowsScriptDeployment() {
         <li>
           Logs: <code>%TEMP%\UpSignOn-msi-actions.log</code> for the MSI actions (<code>C:\Windows\Temp</code> or{" "}
           <code>C:\Windows\SystemTemp</code> for an installation run as SYSTEM),{" "}
-          <code>%TEMP%\UpSignOn by Septeo (msi)-updater.log</code> for the automatic updates.
+          <code>%TEMP%\UpSignOn by Septeo (msi)-updater.log</code> for the automatic updates. <code>%TEMP%</code> is the
+          temporary folder of the user (<code>$env:TEMP</code> in PowerShell).
         </li>
       </ul>
 

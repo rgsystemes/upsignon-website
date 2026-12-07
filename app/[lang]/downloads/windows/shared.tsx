@@ -1,6 +1,7 @@
 import styles from "./page.module.css";
 import Link from "next/link";
 import { Fragment } from "react";
+import { CodeBlock } from "../../components/codeBlock/codeBlock";
 import { allMsiVersions, allMsixBundleVersions } from "../../resources/release-notes/app/versionList";
 
 
@@ -231,9 +232,34 @@ export const msiMigrationScript2 = `Start-Process \\\\srv\\partages$\\xxx\\UpSig
 export const firstNewMsiVersion = "7.22.0";
 
 // Installation commands of the scripted deployment scenarios (same commands on the FR and EN pages).
-export const scenarioMachineCommand = String.raw`msiexec /i UpSignOn-latest-installer.msi /qn ALLUSERS=1 /l*v "C:\Windows\Temp\UpSignOn-install.log"`;
-export const scenarioUserCommand = String.raw`msiexec /i UpSignOn-latest-installer.msi /qn ALLUSERS=2 MSIINSTALLPERUSER=1 /l*v "%TEMP%\UpSignOn-install.log"`;
-export const scenarioUpdateCommand = String.raw`msiexec /i UpSignOn-latest-installer.msi /qn /l*v "%TEMP%\UpSignOn-install.log"`;
+// Two variants: cmd (also SCCM, Intune) expands %TEMP%; PowerShell does not (it needs $env:TEMP) and returns before
+// msiexec ends unless its output is piped, which also fills $LASTEXITCODE.
+const msiBase = "msiexec /i UpSignOn-latest-installer.msi /qn";
+const logCmd = String.raw`/l*v "%TEMP%\UpSignOn-install.log"`;
+const logPs = String.raw`/l*v "$env:TEMP\UpSignOn-install.log" | Out-Null`;
+const logMachine = String.raw`/l*v "C:\Windows\Temp\UpSignOn-install.log"`;
+export const scenarioMachineCommand = {
+  cmd: `${msiBase} ALLUSERS=1 ${logMachine}`,
+  powershell: `${msiBase} ALLUSERS=1 ${logMachine} | Out-Null`,
+};
+// ALLUSERS=2 MSIINSTALLPERUSER=1: per-user installation whatever the account (no dependence on the elevation).
+export const scenarioUserCommand = {
+  cmd: `${msiBase} ALLUSERS=2 MSIINSTALLPERUSER=1 ${logCmd}`,
+  powershell: `${msiBase} ALLUSERS=2 MSIINSTALLPERUSER=1 ${logPs}`,
+};
+export const scenarioUpdateCommand = {
+  cmd: `${msiBase} ${logCmd}`,
+  powershell: `${msiBase} ${logPs}`,
+};
+
+export function ScenarioCommands({ commands }: { commands: { cmd: string; powershell: string } }) {
+  return (
+    <>
+      <CodeBlock name="cmd">{commands.cmd}</CodeBlock>
+      <CodeBlock name="PowerShell">{commands.powershell}</CodeBlock>
+    </>
+  );
+}
 
 export const gpoInstallScriptFR = String.raw`# Script de démarrage d'ordinateur (GPO) : s'exécute en tant que SYSTEM, avant l'ouverture de session.
 # Enregistrer en utilisant l'encodage UTF-8-with-BOM
@@ -399,17 +425,33 @@ switch ($process.ExitCode) {
 exit $process.ExitCode
 `;
 
-export const uninstallCommandsFR = String.raw`:: Désinstallation silencieuse, données locales conservées
+// cmd and PowerShell variants. In PowerShell, the braces of the product code must be inside quotes (otherwise they
+// are read as a script block), and the output is piped so that PowerShell waits for msiexec and fills $LASTEXITCODE.
+export const uninstallCommandsFR = {
+  cmd: String.raw`:: Désinstallation silencieuse, données locales conservées
 msiexec /x {ProductCode} /qn
 
 :: Désinstallation silencieuse avec suppression des données locales (IRRÉVERSIBLE)
-msiexec /x {ProductCode} /qn REMOVE_USER_DATA=1`;
+msiexec /x {ProductCode} /qn REMOVE_USER_DATA=1`,
+  powershell: String.raw`# Désinstallation silencieuse, données locales conservées
+msiexec /x '{ProductCode}' /qn | Out-Null
 
-export const uninstallCommandsEN = String.raw`:: Silent uninstallation, local data kept
+# Désinstallation silencieuse avec suppression des données locales (IRRÉVERSIBLE)
+msiexec /x '{ProductCode}' /qn REMOVE_USER_DATA=1 | Out-Null`,
+};
+
+export const uninstallCommandsEN = {
+  cmd: String.raw`:: Silent uninstallation, local data kept
 msiexec /x {ProductCode} /qn
 
 :: Silent uninstallation deleting the local data (IRREVERSIBLE)
-msiexec /x {ProductCode} /qn REMOVE_USER_DATA=1`;
+msiexec /x {ProductCode} /qn REMOVE_USER_DATA=1`,
+  powershell: String.raw`# Silent uninstallation, local data kept
+msiexec /x '{ProductCode}' /qn | Out-Null
+
+# Silent uninstallation deleting the local data (IRREVERSIBLE)
+msiexec /x '{ProductCode}' /qn REMOVE_USER_DATA=1 | Out-Null`,
+};
 
 export const uninstallScriptFR = String.raw`# Désinstallation d'UpSignOn
 # - installation machine : exécuter en tant qu'administrateur (ou SYSTEM, par exemple en script de démarrage d'ordinateur)
