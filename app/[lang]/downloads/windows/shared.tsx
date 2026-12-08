@@ -232,7 +232,7 @@ export const msiMigrationScript2 = `Start-Process \\\\srv\\partages$\\xxx\\UpSig
 export const firstNewMsiVersion = "7.22.0";
 
 // Installation commands of the scripted deployment scenarios (same commands on the FR and EN pages).
-// Two variants: cmd (also SCCM, Intune) expands %TEMP%; PowerShell does not (it needs $env:TEMP) and returns before
+// Two variants: cmd expands %TEMP%; PowerShell does not (it needs $env:TEMP) and returns before
 // msiexec ends unless its output is piped, which also fills $LASTEXITCODE.
 const msiBase = "msiexec /i UpSignOn-latest-installer.msi /qn";
 const logCmd = String.raw`/l*v "%TEMP%\UpSignOn-install.log"`;

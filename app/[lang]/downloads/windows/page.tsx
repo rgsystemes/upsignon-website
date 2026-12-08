@@ -69,15 +69,14 @@ function FRWindowsAllDownloadPage() {
         <p>
           Double-cliquez sur le fichier pour lancer l’assistant d’installation. Il vous laisse choisir une installation
           pour tous les utilisateurs de l’ordinateur ou pour vous seul, le dossier d’installation et les raccourcis. Le
-          même fichier permet un <AnchorRef to={localizedLink("fr", "/downloads/windows/script-deployment")}>déploiement par script</AnchorRef> (GPO,
-          SCCM, Intune).
+          même fichier permet un <AnchorRef to={localizedLink("fr", "/downloads/windows/script-deployment")}>déploiement par script</AnchorRef> (GPO).
         </p>
       </div>
 
       <div className={styles.pageLinks}>
         <Link className={styles.pageLink} href={localizedLink("fr", "/downloads/windows/script-deployment")}>
           <strong>Pour un déploiement par script</strong>
-          <span>Options du MSI, scénarios et scripts de déploiement (GPO, SCCM, Intune), emplacements, signature.</span>
+          <span>Options du MSI, scénarios et scripts de déploiement (GPO), emplacements, signature.</span>
         </Link>
         <Link className={styles.pageLink} href={localizedLink("fr", "/downloads/windows/deprecated")}>
           <strong>Modes d’installation dépréciés</strong>
@@ -121,14 +120,14 @@ function ENWindowsAllDownloadPage() {
         <p>
           Double-click the file to launch the installation wizard. It lets you choose an installation for all the users
           of the computer or for yourself only, the installation folder and the shortcuts. The same file can be used for
-          a <AnchorRef to={localizedLink("en", "/downloads/windows/script-deployment")}>scripted deployment</AnchorRef> (GPO, SCCM, Intune).
+          a <AnchorRef to={localizedLink("en", "/downloads/windows/script-deployment")}>scripted deployment</AnchorRef> (GPO).
         </p>
       </div>
 
       <div className={styles.pageLinks}>
         <Link className={styles.pageLink} href={localizedLink("en", "/downloads/windows/script-deployment")}>
           <strong>For a scripted deployment</strong>
-          <span>MSI options, deployment scenarios and scripts (GPO, SCCM, Intune), locations, signature.</span>
+          <span>MSI options, deployment scenarios and scripts (GPO), locations, signature.</span>
         </Link>
         <Link className={styles.pageLink} href={localizedLink("en", "/downloads/windows/deprecated")}>
           <strong>Deprecated installation modes</strong>

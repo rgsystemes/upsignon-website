@@ -48,6 +48,12 @@
 
 }
 
+.downloadDiffs table.leftTable tr td,
+.downloadDiffs table.leftTable tr th {
+  text-align: left;
+  vertical-align: top;
+}
+
 .downloadDiffs table tr td.largeCol {
   min-width: 400px;
 }

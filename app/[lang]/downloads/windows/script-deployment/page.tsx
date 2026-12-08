@@ -2,6 +2,7 @@ import { Metadata } from "next";
 import Link from "next/link";
 import styles from "../page.module.css";
 import { CodeBlock } from "../../../components/codeBlock/codeBlock";
+import { PlatformWarningIcon } from "../../../features/availabilityIcons";
 import { LinkToAnchor } from "../../../components/linkToAnchor/linkToAnchor";
 import { localizedLink } from "../../../components/localizedLink/LocalizedLink";
 import {
@@ -35,13 +36,13 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   if (lang === "fr") {
     return {
       title: "Déploiement par script - Windows",
-      description: "Options du MSI, scénarios et scripts de déploiement d’UpSignOn sur Windows (GPO, SCCM, Intune).",
+      description: "Options du MSI, scénarios et scripts de déploiement d’UpSignOn sur Windows (GPO).",
       ...template,
     };
   } else {
     return {
       title: "Scripted deployment - Windows",
-      description: "MSI options, deployment scenarios and scripts to deploy UpSignOn on Windows (GPO, SCCM, Intune).",
+      description: "MSI options, deployment scenarios and scripts to deploy UpSignOn on Windows (GPO).",
       ...template,
     };
   }
@@ -89,20 +90,69 @@ function FRWindowsScriptDeployment() {
               <code>2</code> avec <code>MSIINSTALLPERUSER=1</code> : installation utilisateur, même depuis un compte
               administrateur.
             </li>
-            <li>
-              Valeur par défaut : absente. Le MSI choisit alors lui-même : installation machine si une installation
-              machine existe déjà, ou si le compte qui installe est administrateur et n’a pas d’installation utilisateur
-              ; sinon installation utilisateur.
-            </li>
+            <li>Valeur par défaut : absente. Le MSI choisit alors lui-même, comme indiqué dans le tableau ci-dessous.</li>
             <li>
               Commentaires : <code>ALLUSERS=2 MSIINSTALLPERUSER=1</code> installe l’application dans le profil de
               l’utilisateur qui lance l’installation (voir les{" "}
-              <AnchorRef id={anchors.deploymentExamples}>scénarios</AnchorRef>), sauf si une installation machine existe
-              déjà : l’installation se fait alors en mode machine, comme sans ces propriétés. Une installation
-              utilisateur est refusée (code de sortie 1603) quand une installation machine existe déjà. Une installation machine retire les
+              <AnchorRef id={anchors.deploymentExamples}>scénarios</AnchorRef>). Une installation machine retire les
               installations utilisateur de tous les profils de l’ordinateur, sans toucher à leurs données.
             </li>
           </ul>
+          <div className={styles.downloadDiffs}>
+            <strong>Mode d’installation obtenu selon les propriétés et l’état de l’ordinateur</strong>
+            <div className={styles.tableContainer}>
+              <table className={styles.leftTable}>
+                <thead>
+                  <tr>
+                    <th>Propriétés</th>
+                    <th>Situation</th>
+                    <th>Résultat</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th rowSpan={3}>aucune</th>
+                    <td>Une installation machine existe déjà</td>
+                    <td>L’installation machine est mise à jour (droits administrateur nécessaires)</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      Pas d’installation machine, compte administrateur sans installation utilisateur
+                    </td>
+                    <td>Installation machine</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      Pas d’installation machine, autres cas (compte non administrateur, ou installation utilisateur
+                      existante)
+                    </td>
+                    <td>Installation utilisateur (mise à jour si elle existe)</td>
+                  </tr>
+                  <tr>
+                    <th>
+                      <code>ALLUSERS=1</code>
+                    </th>
+                    <td>Dans tous les cas</td>
+                    <td>Installation machine (droits administrateur nécessaires)</td>
+                  </tr>
+                  <tr>
+                    <th rowSpan={2}>
+                      <code>ALLUSERS=2 MSIINSTALLPERUSER=1</code>
+                    </th>
+                    <td>Pas d’installation machine</td>
+                    <td>Installation utilisateur, même depuis un compte administrateur</td>
+                  </tr>
+                  <tr>
+                    <td>Une installation machine existe déjà</td>
+                    <td>
+                      Compte administrateur : l’installation machine est mise à jour. Autre compte : installation
+                      refusée (code de sortie 1603).
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
         </li>
         <li className={styles.option}>
           <code>INSTALLDIR</code> (optionnel) : dossier d’installation.
@@ -130,9 +180,11 @@ function FRWindowsScriptDeployment() {
             </li>
             <li>Valeur par défaut : valeur utilisée pour l’installation existante, sinon aucune.</li>
             <li>
-              Commentaires : remplace le fichier <code>v6-gpo-configuration.json</code> (voir{" "}
-              <AnchorRef to={localizedLink("fr", "/downloads/windows/deprecated")} id={anchors.gpoPreconfig}>pré-configuration par GPO</AnchorRef>), qui reste prioritaire
-              s’il existe.
+              Commentaires : deux méthodes de pré-configuration existent : ce paramètre de commande, ou le fichier{" "}
+              <code>v6-gpo-configuration.json</code> (voir{" "}
+              <AnchorRef to={localizedLink("fr", "/downloads/windows/deprecated")} id={anchors.gpoPreconfig}>pré-configuration par GPO</AnchorRef>). Si les deux sont présents, le fichier l’emporte. Pour un
+              déploiement par script, nous recommandons le paramètre <code>PROCONFIGURL</code>, plus simple à mettre en
+              œuvre.
             </li>
           </ul>
         </li>
@@ -146,8 +198,7 @@ function FRWindowsScriptDeployment() {
             </li>
             <li>Valeur par défaut : valeur utilisée pour l’installation existante, sinon 1.</li>
             <li>
-              Commentaires : <code>0</code> quand les mises à jour sont apportées par vos déploiements (GPO, SCCM,
-              Intune).
+              Commentaires : <code>0</code> quand les mises à jour sont apportées par vos déploiements (GPO).
             </li>
           </ul>
         </li>
@@ -192,19 +243,23 @@ function FRWindowsScriptDeployment() {
         <LinkToAnchor id={anchors.deploymentExamples}>Scénarios et scripts de déploiement</LinkToAnchor>
       </h2>
       <p>
-        Les commandes ci-dessous sont utilisables telles quelles dans un script, dans SCCM ou dans Intune (variante «
-        cmd » pour l’invite de commandes et les fichiers .bat, variante « PowerShell » pour PowerShell). Ajoutez-y les
-        propriétés optionnelles dont vous avez besoin (<code>AUTO_UPDATE=0</code>,{" "}
-        <code>CREATE_DESKTOP_SHORTCUT=0</code>
-        ...).
+        Les commandes ci-dessous sont utilisables telles quelles dans un script (variante « cmd » pour l’invite de
+        commandes et les fichiers .bat, variante « PowerShell » pour PowerShell). Ajoutez-y les propriétés optionnelles
+        dont vous avez besoin (<code>AUTO_UPDATE=0</code>, <code>CREATE_DESKTOP_SHORTCUT=0</code>...).
+      </p>
+      <p>
+        Le journal d’installation est écrit dans <code>%TEMP%\UpSignOn-install.log</code> (
+        <code>C:\Windows\Temp\UpSignOn-install.log</code> pour l’installation machine). La variable <code>%TEMP%</code>{" "}
+        n’est développée que par l’invite de commandes ; dans PowerShell, c’est <code>$env:TEMP</code>, utilisé dans les
+        commandes PowerShell ci-dessous. <code>| Out-Null</code> fait attendre la fin de l’installation à PowerShell, qui
+        rend sinon la main immédiatement, et renseigne <code>$LASTEXITCODE</code>.
       </p>
 
       <details className={styles.scenario}>
         <summary><h3>Forcer l’installation au niveau de la machine</h3></summary>
         <p>
           Une seule installation, pour tous les utilisateurs de l’ordinateur. C’est le scénario recommandé pour un parc
-          géré. À exécuter avec des droits administrateur ou en tant que SYSTEM (script de démarrage d’ordinateur, SCCM,
-          Intune) :
+          géré. À exécuter avec des droits administrateur ou en tant que SYSTEM (script de démarrage d’ordinateur) :
         </p>
         <ScenarioCommands commands={scenarioMachineCommand} />
         <ul className={styles.ul}>
@@ -241,36 +296,6 @@ function FRWindowsScriptDeployment() {
       </details>
 
       <details className={styles.scenario}>
-        <summary><h3>Installer l’application pour l’utilisateur courant</h3></summary>
-        <p>
-          Pour installer l’application dans votre propre profil, sans passer par l’assistant d’installation, ouvrez une
-          invite de commandes ou PowerShell dans le dossier contenant le fichier MSI, avec votre compte habituel (pas
-          besoin de « Exécuter en tant qu’administrateur »), puis exécutez la commande correspondant à votre
-          interpréteur de commandes (c’est la même commande que dans le scénario précédent) :
-        </p>
-        <ScenarioCommands commands={scenarioUserCommand} />
-        <ul className={styles.ul}>
-          <li>
-            <code>ALLUSERS=2 MSIINSTALLPERUSER=1</code> garantit une installation dans le profil de l’utilisateur courant
-            uniquement (voir les <AnchorRef id={anchors.locations}>emplacements</AnchorRef>), que votre compte soit
-            administrateur ou non. Sans ces propriétés, le MSI choisit lui-même le mode d’installation, et peut faire une
-            installation machine si la console est lancée en tant qu’administrateur.
-          </li>
-          <li>
-            Le journal d’installation est écrit dans le dossier temporaire de l’utilisateur :{" "}
-            <code>%TEMP%\UpSignOn-install.log</code>. La variable <code>%TEMP%</code> n’est développée que par l’invite de
-            commandes ; dans PowerShell, c’est <code>$env:TEMP</code>, utilisé dans la commande PowerShell ci-dessus.
-            <code> | Out-Null</code> fait attendre la fin de l’installation à PowerShell, qui rend sinon la main
-            immédiatement, et renseigne <code>$LASTEXITCODE</code>.
-          </li>
-          <li>
-            Si une installation machine existe déjà sur l’ordinateur, l’installation utilisateur est impossible (voir le
-            scénario précédent).
-          </li>
-        </ul>
-      </details>
-
-      <details className={styles.scenario}>
         <summary><h3>Mettre à jour l’installation existante en gardant sa configuration</h3></summary>
         <p>Sans aucune propriété, le MSI met à jour l’installation existante et reprend :</p>
         <ul className={styles.ul}>
@@ -281,13 +306,21 @@ function FRWindowsScriptDeployment() {
           <li>les raccourcis et les épingles (un raccourci supprimé par l’utilisateur n’est pas recréé).</li>
         </ul>
         <ScenarioCommands commands={scenarioUpdateCommand} />
+        <div className={styles.downloadDiffs}>
+          <strong>
+            <PlatformWarningIcon />
+            Attention aux installations utilisateur
+          </strong>
+          <p>
+            Exécutée en tant que SYSTEM ou sous un autre compte administrateur, cette commande ne voit pas les
+            installations utilisateur : elle fait alors une installation machine, qui remplace les installations
+            utilisateur de l’ordinateur (leurs données sont conservées). Pour mettre à jour une installation
+            utilisateur, exécutez la commande dans la session de l’utilisateur concerné.
+          </p>
+        </div>
         <ul className={styles.ul}>
           <li>Installation machine : à exécuter avec des droits administrateur ou en tant que SYSTEM.</li>
-          <li>
-            Installation utilisateur : à exécuter dans la session de l’utilisateur. Exécutée en tant que SYSTEM ou sous un
-            autre compte administrateur, la commande ne voit pas l’installation utilisateur : elle fait une installation
-            machine, qui remplace les installations utilisateur.
-          </li>
+          <li>Installation utilisateur : à exécuter dans la session de l’utilisateur (voir l’avertissement ci-dessus).</li>
           <li>
             Avec <code>AUTO_UPDATE=1</code>, l’application propose déjà elle-même les mises à jour à l’utilisateur.
           </li>
@@ -404,20 +437,69 @@ function ENWindowsScriptDeployment() {
               <code>2</code> with <code>MSIINSTALLPERUSER=1</code>: per-user installation, even from an administrator
               account.
             </li>
-            <li>
-              Default value: absent. The MSI then chooses by itself: per-machine installation when a per-machine
-              installation already exists, or when the installing account is an administrator and has no per-user
-              installation; per-user installation otherwise.
-            </li>
+            <li>Default value: absent. The MSI then chooses by itself, as shown in the table below.</li>
             <li>
               Comments: <code>ALLUSERS=2 MSIINSTALLPERUSER=1</code> installs the application in the profile of the user
-              who runs the installation (see the{" "}
-              <AnchorRef id={anchors.deploymentExamples}>scenarios</AnchorRef>), unless a per-machine installation
-              already exists: the installation is then per-machine, as without these properties. A per-user
-              installation is refused (exit code 1603) when a per-machine installation already exists. A per-machine installation removes the per-user
-              installations of every profile of the computer, without touching their data.
+              who runs the installation (see the <AnchorRef id={anchors.deploymentExamples}>scenarios</AnchorRef>). A
+              per-machine installation removes the per-user installations of every profile of the computer, without
+              touching their data.
             </li>
           </ul>
+          <div className={styles.downloadDiffs}>
+            <strong>Installation scope obtained, depending on the properties and on the state of the computer</strong>
+            <div className={styles.tableContainer}>
+              <table className={styles.leftTable}>
+                <thead>
+                  <tr>
+                    <th>Properties</th>
+                    <th>Situation</th>
+                    <th>Result</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th rowSpan={3}>none</th>
+                    <td>A per-machine installation already exists</td>
+                    <td>The per-machine installation is updated (administrator rights needed)</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      No per-machine installation, administrator account without per-user installation
+                    </td>
+                    <td>Per-machine installation</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      No per-machine installation, other cases (non-administrator account, or existing per-user
+                      installation)
+                    </td>
+                    <td>Per-user installation (updated if it exists)</td>
+                  </tr>
+                  <tr>
+                    <th>
+                      <code>ALLUSERS=1</code>
+                    </th>
+                    <td>In every case</td>
+                    <td>Per-machine installation (administrator rights needed)</td>
+                  </tr>
+                  <tr>
+                    <th rowSpan={2}>
+                      <code>ALLUSERS=2 MSIINSTALLPERUSER=1</code>
+                    </th>
+                    <td>No per-machine installation</td>
+                    <td>Per-user installation, even from an administrator account</td>
+                  </tr>
+                  <tr>
+                    <td>A per-machine installation already exists</td>
+                    <td>
+                      Administrator account: the per-machine installation is updated. Other account: installation
+                      refused (exit code 1603).
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
         </li>
         <li className={styles.option}>
           <code>INSTALLDIR</code> (optional): installation folder.
@@ -445,9 +527,10 @@ function ENWindowsScriptDeployment() {
             </li>
             <li>Default value: value used for the existing installation, none otherwise.</li>
             <li>
-              Comments: replaces the <code>v6-gpo-configuration.json</code> file (see{" "}
-              <AnchorRef to={localizedLink("en", "/downloads/windows/deprecated")} id={anchors.gpoPreconfig}>pre-configuration by GPO</AnchorRef>), which still takes
-              precedence when it exists.
+              Comments: two pre-configuration methods exist: this command parameter, or the{" "}
+              <code>v6-gpo-configuration.json</code> file (see{" "}
+              <AnchorRef to={localizedLink("en", "/downloads/windows/deprecated")} id={anchors.gpoPreconfig}>pre-configuration by GPO</AnchorRef>). When both are present, the file takes precedence. For a scripted
+              deployment, we recommend the <code>PROCONFIGURL</code> parameter, which is simpler to implement.
             </li>
           </ul>
         </li>
@@ -461,7 +544,7 @@ function ENWindowsScriptDeployment() {
             </li>
             <li>Default value: value used for the existing installation, 1 otherwise.</li>
             <li>
-              Comments: <code>0</code> when updates come from your deployments (GPO, SCCM, Intune).
+              Comments: <code>0</code> when updates come from your deployments (GPO).
             </li>
           </ul>
         </li>
@@ -506,16 +589,23 @@ function ENWindowsScriptDeployment() {
         <LinkToAnchor id={anchors.deploymentExamples}>Deployment scenarios and scripts</LinkToAnchor>
       </h2>
       <p>
-        The commands below can be used as is in a script, in SCCM or in Intune (“cmd” variant for the command prompt
-        and .bat files, “PowerShell” variant for PowerShell). Add the optional properties you need (
-        <code>AUTO_UPDATE=0</code>, <code>CREATE_DESKTOP_SHORTCUT=0</code>...).
+        The commands below can be used as is in a script (“cmd” variant for the command prompt and .bat files,
+        “PowerShell” variant for PowerShell). Add the optional properties you need (<code>AUTO_UPDATE=0</code>,{" "}
+        <code>CREATE_DESKTOP_SHORTCUT=0</code>...).
+      </p>
+      <p>
+        The installation log is written to <code>%TEMP%\UpSignOn-install.log</code> (
+        <code>C:\Windows\Temp\UpSignOn-install.log</code> for the per-machine installation). The <code>%TEMP%</code>{" "}
+        variable is only expanded by the command prompt; in PowerShell it is <code>$env:TEMP</code>, used in the
+        PowerShell commands below. <code>| Out-Null</code> makes PowerShell wait for the end of the installation, since
+        it otherwise returns immediately, and fills <code>$LASTEXITCODE</code>.
       </p>
 
       <details className={styles.scenario}>
         <summary><h3>Force the per-machine installation</h3></summary>
         <p>
           A single installation, for all the users of the computer. This is the recommended scenario for a managed fleet.
-          To run with administrator rights or as SYSTEM (computer startup script, SCCM, Intune):
+          To run with administrator rights or as SYSTEM (computer startup script):
         </p>
         <ScenarioCommands commands={scenarioMachineCommand} />
         <ul className={styles.ul}>
@@ -552,35 +642,6 @@ function ENWindowsScriptDeployment() {
       </details>
 
       <details className={styles.scenario}>
-        <summary><h3>Install the application for the current user</h3></summary>
-        <p>
-          To install the application in your own profile, without going through the installation wizard, open a command
-          prompt or PowerShell in the folder containing the MSI file, with your usual account (no need for “Run as
-          administrator”), then run the command matching your shell (it is the same command as in the previous
-          scenario):
-        </p>
-        <ScenarioCommands commands={scenarioUserCommand} />
-        <ul className={styles.ul}>
-          <li>
-            <code>ALLUSERS=2 MSIINSTALLPERUSER=1</code> guarantees an installation in the profile of the current user only
-            (see the <AnchorRef id={anchors.locations}>locations</AnchorRef>), whether your account is an administrator or
-            not. Without these properties, the MSI chooses the installation scope itself, and may perform a per-machine
-            installation when the console runs as administrator.
-          </li>
-          <li>
-            The installation log is written to the temporary folder of the user: <code>%TEMP%\UpSignOn-install.log</code>.
-            The <code>%TEMP%</code> variable is only expanded by the command prompt; in PowerShell it is{" "}
-            <code>$env:TEMP</code>, used in the PowerShell command above. <code>| Out-Null</code> makes PowerShell wait for
-            the end of the installation, since it otherwise returns immediately, and fills <code>$LASTEXITCODE</code>.
-          </li>
-          <li>
-            If a per-machine installation already exists on the computer, the per-user installation is impossible (see
-            the previous scenario).
-          </li>
-        </ul>
-      </details>
-
-      <details className={styles.scenario}>
         <summary><h3>Update the existing installation, keeping its configuration</h3></summary>
         <p>Without any property, the MSI updates the existing installation and keeps:</p>
         <ul className={styles.ul}>
@@ -591,13 +652,20 @@ function ENWindowsScriptDeployment() {
           <li>the shortcuts and the pins (a shortcut deleted by the user is not created again).</li>
         </ul>
         <ScenarioCommands commands={scenarioUpdateCommand} />
+        <div className={styles.downloadDiffs}>
+          <strong>
+            <PlatformWarningIcon />
+            Beware of per-user installations
+          </strong>
+          <p>
+            Run as SYSTEM or under another administrator account, this command does not see the per-user installations:
+            it then makes a per-machine installation, which replaces the per-user installations of the computer (their
+            data is kept). To update a per-user installation, run the command in the session of the user concerned.
+          </p>
+        </div>
         <ul className={styles.ul}>
           <li>Per-machine installation: to run with administrator rights or as SYSTEM.</li>
-          <li>
-            Per-user installation: to run in the user’s session. Run as SYSTEM or under another administrator account, the
-            command does not see the per-user installation: it makes a per-machine installation, which replaces the
-            per-user installations.
-          </li>
+          <li>Per-user installation: to run in the user’s session (see the warning above).</li>
           <li>
             With <code>AUTO_UPDATE=1</code>, the application already offers the updates to the user by itself.
           </li>
