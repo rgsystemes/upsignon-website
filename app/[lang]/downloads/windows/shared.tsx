@@ -228,8 +228,8 @@ if ($currentVersion -ne $latestVersion) {
 `;
 export const msiMigrationScript2 = `Start-Process \\\\srv\\partages$\\xxx\\UpSignOn-7.3.0-silent-installer.msi -ArgumentList "/quiet"`;
 
-// First version of the new MSI packages (WiX). Up to 7.21.0, the MSIs were built with Advanced Installer.
-export const firstNewMsiVersion = "7.22.0";
+// First version of the new MSI packages (WiX). Up to 7.20.2, the MSIs were built with Advanced Installer.
+export const firstNewMsiVersion = "7.21.0";
 
 // Installation commands of the scripted deployment scenarios (same commands on the FR and EN pages).
 // Two variants: cmd expands %TEMP%; PowerShell does not (it needs $env:TEMP) and returns before
