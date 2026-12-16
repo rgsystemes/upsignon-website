@@ -12,13 +12,13 @@
   "author": "",
   "license": "none",
   "dependencies": {
-    "@formatjs/intl-localematcher": "^0.10.3",
+    "@formatjs/intl-localematcher": "^0.10.4",
     "@geist-ui/core": "^2.3.8",
-    "@next/third-parties": "^16.5.0",
+    "@next/third-parties": "^16.5.2",
     "@types/negotiator": "^0.6.5",
     "@vercel/analytics": "^2.0.1",
     "negotiator": "^1.1.0",
-    "next": "^16.5.0",
+    "next": "^16.5.2",
     "next-hubspot": "^2.0.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -26,10 +26,10 @@
     "react-toastify": "^11.2.0"
   },
   "devDependencies": {
-    "@types/node": "26.6.11",
-    "@types/react": "19.3.3",
-    "eslint": "10.16.0",
-    "eslint-config-next": "16.5.0",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "eslint": "10.17.0",
+    "eslint-config-next": "16.5.2",
     "typescript": "7.0.2"
   },
   "engines": {
