@@ -41,6 +41,20 @@ export default async function AppNotes({
 function FRAppNotes() {
   return (
     <section className={styles.section}>
+      {/* 7.21.0 */}
+      <h2>
+        <LinkToAnchor id="7.21.0">7.21.0</LinkToAnchor>
+      </h2>
+      <p>
+        <em>Publié le 17/12/2026</em>
+      </p>
+      <ul>
+        <li>Déverrouillage sans mot de passe avec SSO (coffres-forts PRO)</li>
+        <li>Conservation temporaire de l'historique des mots de passe générés</li>
+        <li>Possibilité d'activer la procédure de mot de passe oublié par email même lorsque le SSO est activé</li>
+        <li>Message d'erreur explicite pour les coffres-forts désactivés et archivés</li>
+        <li>Refonte de l'installateur msi et correctif sur les raccourcis cassés à chaque mise-à-jour</li>
+      </ul>
       {/* 7.20.2 */}
       <h2>
         <LinkToAnchor id="7.20.2">7.20.2</LinkToAnchor>
@@ -1096,6 +1110,20 @@ function FRAppNotes() {
 function ENAppNotes() {
   return (
     <section className={styles.section}>
+      {/* 7.21.0 */}
+      <h2>
+        <LinkToAnchor id="7.21.0">7.21.0</LinkToAnchor>
+      </h2>
+      <p>
+        <em>Published on 17/12/2026</em>
+      </p>
+      <ul>
+        <li>Passwordless unlock with SSO (PRO vaults)</li>
+        <li>Temporary retention of the generated password history</li>
+        <li>Possibility to enable the forgotten password procedure by email even when SSO is enabled</li>
+        <li>Explicit error message for disabled and archived vaults</li>
+        <li>Overhaul of the msi installer and fix for shortcuts breaking at each update</li>
+      </ul>
       {/* 7.20.2 */}
       <h2>
         <LinkToAnchor id="7.20.2">7.20.2</LinkToAnchor>

@@ -1,4 +1,5 @@
 export const allMsixBundleVersions = [
+  "7.21.0",
   "7.20.2",
   "7.20.0",
   "7.19.0",
@@ -31,6 +32,7 @@ export const allMsixBundleVersions = [
   "7.1.1",
 ];
 export const allMsiVersions = [
+  "7.21.0",
   "7.20.2",
   "7.20.1",
   "7.19.1",
