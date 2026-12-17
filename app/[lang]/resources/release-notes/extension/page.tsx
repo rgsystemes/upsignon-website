@@ -41,6 +41,24 @@ export default async function ExtensionNotes({
 function FRExtensionNotes() {
   return (
     <section className={styles.section}>
+      {/* 1.13.0 */}
+      <h2>
+        <LinkToAnchor id="1.13.0">1.13.0</LinkToAnchor>
+      </h2>
+      <em>Publiée le 17/12/2026</em>
+      <ul>
+        <li>Conservation temporaire des mots de passe générés</li>
+        <li>Ajout d'une page paramètres avec un bouton pour désactiver globalement le remplissage automatique</li>
+      </ul>
+      {/* 1.11.0 */}
+      <h2>
+        <LinkToAnchor id="1.11.0">1.11.0</LinkToAnchor>
+      </h2>
+      <em>Publiée le 04/11/2026</em>
+      <ul>
+        <li>Remplissage automatique pour les champs TOTP</li>
+        <li>Amélioration du remplissage et de l'enregistrement automatique sur google.com</li>
+      </ul>
       {/* 1.11.0 */}
       <h2>
         <LinkToAnchor id="1.11.0">1.11.0</LinkToAnchor>
@@ -443,6 +461,15 @@ function FRExtensionNotes() {
 function ENExtensionNotes() {
   return (
     <section className={styles.section}>
+      {/* 1.13.0 */}
+      <h2>
+        <LinkToAnchor id="1.13.0">1.13.0</LinkToAnchor>
+      </h2>
+      <em>Published on 17/12/2026</em>
+      <ul>
+        <li>Temporary retention of generated passwords</li>
+        <li>Added a settings page with a button to globally disable autofill</li>
+      </ul>
       {/* 1.11.0 */}
       <h2>
         <LinkToAnchor id="1.11.0">1.11.0</LinkToAnchor>
