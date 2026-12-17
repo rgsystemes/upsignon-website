@@ -42,6 +42,14 @@ export default async function ServerNotes({
 function FRServerNotes() {
   return (
     <section className={styles.section}>
+      {/* 2.16.0 */}
+      <h2>
+        <LinkToAnchor id="2.16.0">2.16.0</LinkToAnchor>
+      </h2>
+      <em>Publiée le 17/12/2026</em>
+      <ul>
+        <li>Support pour la connexion sans mot de passe via SSO</li>
+      </ul>
       {/* 2.13.0 */}
       <h2>
         <LinkToAnchor id="2.13.0">2.13.0</LinkToAnchor>
@@ -381,6 +389,14 @@ function FRServerNotes() {
 function ENServerNotes() {
   return (
     <section className={styles.section}>
+      {/* 2.16.0 */}
+      <h2>
+        <LinkToAnchor id="2.16.0">2.16.0</LinkToAnchor>
+      </h2>
+      <em>Published on 17/12/2026</em>
+      <ul>
+        <li>Support for passwordless login via SSO</li>
+      </ul>
       {/* 2.13.0 */}
       <h2>
         <LinkToAnchor id="2.13.0">2.13.0</LinkToAnchor>

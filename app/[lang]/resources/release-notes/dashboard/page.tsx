@@ -42,6 +42,15 @@ export default async function DashboardNotes({
 function FRDashboardNotes() {
   return (
     <section className={styles.section}>
+      {/* 2.14.0 */}
+      <h2>
+        <LinkToAnchor id="2.14.0">2.14.0</LinkToAnchor>
+      </h2>
+      <em>Publiée le 17/12/2026</em>
+      <ul>
+        <li>Configuration pour l'authentification sans mot de passe (via SSO)</li>
+        <li>Possibilité d'archiver des coffres-forts (ce qui libère la licence, contrairement à la désactivation temporaire)</li>
+      </ul>
       {/* 2.13.0 */}
       <h2>
         <LinkToAnchor id="2.13.0">2.13.0</LinkToAnchor>
@@ -463,6 +472,18 @@ function FRDashboardNotes() {
 function ENDashboardNotes() {
   return (
     <section className={styles.section}>
+      {/* 2.14.0 */}
+      <h2>
+        <LinkToAnchor id="2.14.0">2.14.0</LinkToAnchor>
+      </h2>
+      <em>Published on 17/12/2026</em>
+      <ul>
+        <li>Configuration for passwordless authentication (via SSO)</li>
+        <li>
+          Ability to archive vaults (which frees up the license, unlike
+          temporary deactivation)
+        </li>
+      </ul>
       {/* 2.13.0 */}
       <h2>
         <LinkToAnchor id="2.13.0">2.13.0</LinkToAnchor>
