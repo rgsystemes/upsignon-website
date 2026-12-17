@@ -78,10 +78,10 @@ export default async function Page({ params }: { params: Promise<{ lang: string 
               <td>
                 <Link
                   className={styles.buttonLink}
-                  href="https://www.microsoft.com/fr-fr/p/upsignon/9n811tstg52w"
-                  target="_blank"
+                  href="https://app.upsignon.eu/downloads/UpSignOn-latest-installer.msi"
+                  download
                 >
-                  Microsoft Store
+                  {t.downloads.downloadAction}
                 </Link>
                 <Link href={localizedLink(lang, "/downloads/windows")}>{t.downloads.windowsOtherOptions}</Link>
               </td>
