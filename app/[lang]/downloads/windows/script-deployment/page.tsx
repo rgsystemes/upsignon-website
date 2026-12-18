@@ -7,9 +7,11 @@ import { LinkToAnchor } from "../../../components/linkToAnchor/linkToAnchor";
 import { localizedLink } from "../../../components/localizedLink/LocalizedLink";
 import {
   firstNewMsiVersion,
+  firstScopedMsiVersion,
+  machineMsiFileName,
+  userMsiFileName,
   scenarioMachineCommand,
   scenarioUserCommand,
-  scenarioUpdateCommand,
   ScenarioCommands,
   gpoInstallScriptFR,
   gpoInstallScriptEN,
@@ -72,18 +74,33 @@ function FRWindowsScriptDeployment() {
         <em>(à partir de la version {firstNewMsiVersion} de l’application)</em>
       </p>
       <p>
-        Le MSI s’installe avec <code>msiexec /i UpSignOn-latest-installer.msi</code>, suivi des options standard de
-        Windows Installer (<code>/qn</code> : aucune interface, <code>/norestart</code> : pas de redémarrage,{" "}
-        <code>/l*v &lt;fichier&gt;</code> : journal détaillé) et des propriétés ci-dessous, sous la forme{" "}
-        <code>PROPRIETE=valeur</code>. Toutes les propriétés sont optionnelles : sans aucune propriété, le MSI choisit
-        le mode d’installation et reprend la configuration de l’installation existante.
+        À partir de la version {firstScopedMsiVersion}, deux MSI sont publiés, chacun avec un mode d’installation fixe :
+      </p>
+      <ul className={styles.ul}>
+        <li>
+          <code>{machineMsiFileName}</code> : installation machine, pour tous les utilisateurs de l’ordinateur (droits
+          administrateur nécessaires). C’est le MSI recommandé pour un parc géré.
+        </li>
+        <li>
+          <code>{userMsiFileName}</code> : installation utilisateur, dans le profil de l’utilisateur qui l’exécute
+          (aucun droit administrateur nécessaire).
+        </li>
+      </ul>
+      <p>
+        Le MSI s’installe avec <code>msiexec /i {machineMsiFileName}</code> (ou {userMsiFileName}), suivi des options
+        standard de Windows Installer (<code>/qn</code> : aucune interface, <code>/norestart</code> : pas de
+        redémarrage, <code>/l*v &lt;fichier&gt;</code> : journal détaillé) et des propriétés ci-dessous, sous la forme{" "}
+        <code>PROPRIETE=valeur</code>. Toutes les propriétés sont optionnelles : sans aucune propriété, le MSI reprend la
+        configuration de l’installation existante.
       </p>
 
       <h3>Propriétés standard de Windows Installer</h3>
       <ul className={styles.ul}>
         <li className={styles.option}>
-          <code>ALLUSERS</code> (optionnel) : choisit entre une installation pour tous les utilisateurs de l’ordinateur
-          et une installation dans le profil de l’utilisateur.
+          <code>ALLUSERS</code> : inutile avec {machineMsiFileName} et {userMsiFileName}, dont le mode est fixe. Ne
+          concerne que <code>UpSignOn-latest-installer.msi</code>, le MSI à installation au choix, toujours publié pour
+          les scripts existants mais déprécié : il choisit entre une installation pour tous les utilisateurs de
+          l’ordinateur et une installation dans le profil de l’utilisateur.
           <ul>
             <li>
               Valeurs possibles : <code>1</code> : installation machine (droits administrateur nécessaires) ;{" "}
@@ -264,8 +281,8 @@ function FRWindowsScriptDeployment() {
         <ScenarioCommands commands={scenarioMachineCommand} />
         <ul className={styles.ul}>
           <li>
-            <code>ALLUSERS=1</code> est obligatoire dans ce scénario : il garantit l’installation machine quel que soit le
-            compte qui exécute la commande.
+            {machineMsiFileName} fait toujours une installation machine, quel que soit le compte qui exécute la
+            commande.
           </li>
           <li>Une installation machine existante est mise à jour.</li>
           <li>
@@ -284,38 +301,40 @@ function FRWindowsScriptDeployment() {
         <ScenarioCommands commands={scenarioUserCommand} />
         <ul className={styles.ul}>
           <li>
-            <code>ALLUSERS=2 MSIINSTALLPERUSER=1</code> : installation utilisateur, même si le compte est
-            administrateur.
+            {userMsiFileName} fait toujours une installation utilisateur, même si le compte est administrateur. Ne
+            l’exécutez pas en tant que SYSTEM : l’application serait installée dans le profil du compte SYSTEM.
           </li>
           <li>
-            Si une installation machine existe déjà sur l’ordinateur, l’installation utilisateur est impossible : le MSI
-            met à jour l’installation machine si le compte est administrateur, sinon la commande échoue faute de droits
-            administrateur.
+            Si une installation machine existe déjà sur l’ordinateur, l’installation utilisateur est refusée (code de
+            sortie 1603) : mettez à jour l’installation machine avec {machineMsiFileName}.
           </li>
         </ul>
       </details>
 
       <details className={styles.scenario}>
         <summary><h3>Mettre à jour l’installation existante en gardant sa configuration</h3></summary>
-        <p>Sans aucune propriété, le MSI met à jour l’installation existante et reprend :</p>
+        <p>
+          Exécutez la commande du scénario correspondant au mode de l’installation existante ({machineMsiFileName} pour
+          une installation machine, {userMsiFileName} pour une installation utilisateur), sans aucune propriété. Le MSI
+          met à jour l’installation existante et reprend :
+        </p>
         <ul className={styles.ul}>
-          <li>son mode (machine ou utilisateur) et son dossier ;</li>
+          <li>son dossier ;</li>
           <li>
             les valeurs de <code>PROCONFIGURL</code> et <code>AUTO_UPDATE</code> utilisées pour l’installation existante ;
           </li>
           <li>les raccourcis et les épingles (un raccourci supprimé par l’utilisateur n’est pas recréé).</li>
         </ul>
-        <ScenarioCommands commands={scenarioUpdateCommand} />
         <div className={styles.downloadDiffs}>
           <strong>
             <PlatformWarningIcon />
             Attention aux installations utilisateur
           </strong>
           <p>
-            Exécutée en tant que SYSTEM ou sous un autre compte administrateur, cette commande ne voit pas les
-            installations utilisateur : elle fait alors une installation machine, qui remplace les installations
-            utilisateur de l’ordinateur (leurs données sont conservées). Pour mettre à jour une installation
-            utilisateur, exécutez la commande dans la session de l’utilisateur concerné.
+            Une installation utilisateur se met à jour dans la session de l’utilisateur concerné. Exécuté en tant que
+            SYSTEM ou sous un autre compte, {userMsiFileName} ne voit pas son installation. {machineMsiFileName}, lui,
+            remplace les installations utilisateur de l’ordinateur par une installation machine (leurs données sont
+            conservées).
           </p>
         </div>
         <ul className={styles.ul}>
@@ -336,7 +355,7 @@ function FRWindowsScriptDeployment() {
         </p>
         <ol className={styles.ul}>
           <li>
-            Déposez <code>UpSignOn-latest-installer.msi</code> sur un partage lisible par les comptes ordinateurs (groupe
+            Déposez <code>{machineMsiFileName}</code> sur un partage lisible par les comptes ordinateurs (groupe
             « Ordinateurs du domaine »).
           </li>
           <li>Adaptez les constantes en haut du script ci-dessous et enregistrez-le en UTF-8 avec BOM.</li>
@@ -418,19 +437,31 @@ function ENWindowsScriptDeployment() {
       <p>
         <em>(from version {firstNewMsiVersion} of the application)</em>
       </p>
+      <p>From version {firstScopedMsiVersion} on, two MSIs are published, each with a fixed installation mode:</p>
+      <ul className={styles.ul}>
+        <li>
+          <code>{machineMsiFileName}</code>: per-machine installation, for all the users of the computer (administrator
+          rights needed). This is the recommended MSI for a managed fleet.
+        </li>
+        <li>
+          <code>{userMsiFileName}</code>: per-user installation, in the profile of the user who runs it (no
+          administrator rights needed).
+        </li>
+      </ul>
       <p>
-        The MSI is installed with <code>msiexec /i UpSignOn-latest-installer.msi</code>, followed by the standard
-        Windows Installer options (<code>/qn</code>: no UI, <code>/norestart</code>: no restart,{" "}
+        The MSI is installed with <code>msiexec /i {machineMsiFileName}</code> (or {userMsiFileName}), followed by the
+        standard Windows Installer options (<code>/qn</code>: no UI, <code>/norestart</code>: no restart,{" "}
         <code>/l*v &lt;file&gt;</code>: verbose log) and by the properties below, as <code>PROPERTY=value</code>. Every
-        property is optional: without any property, the MSI chooses the installation scope and reuses the configuration
-        of the existing installation.
+        property is optional: without any property, the MSI reuses the configuration of the existing installation.
       </p>
 
       <h3>Standard Windows Installer properties</h3>
       <ul className={styles.ul}>
         <li className={styles.option}>
-          <code>ALLUSERS</code> (optional): chooses between an installation for all the users of the computer and an
-          installation in the profile of the user.
+          <code>ALLUSERS</code>: useless with {machineMsiFileName} and {userMsiFileName}, whose mode is fixed. Only
+          applies to <code>UpSignOn-latest-installer.msi</code>, the MSI with a choice of installation mode, still
+          published for the existing scripts but deprecated: it chooses between an installation for all the users of
+          the computer and an installation in the profile of the user.
           <ul>
             <li>
               Possible values: <code>1</code>: per-machine installation (administrator rights needed);{" "}
@@ -610,8 +641,7 @@ function ENWindowsScriptDeployment() {
         <ScenarioCommands commands={scenarioMachineCommand} />
         <ul className={styles.ul}>
           <li>
-            <code>ALLUSERS=1</code> is mandatory in this scenario: it guarantees the per-machine installation whatever the
-            account running the command.
+            {machineMsiFileName} always makes a per-machine installation, whatever the account running the command.
           </li>
           <li>An existing per-machine installation is updated.</li>
           <li>
@@ -630,37 +660,39 @@ function ENWindowsScriptDeployment() {
         <ScenarioCommands commands={scenarioUserCommand} />
         <ul className={styles.ul}>
           <li>
-            <code>ALLUSERS=2 MSIINSTALLPERUSER=1</code>: per-user installation, even when the account is an
-            administrator.
+            {userMsiFileName} always makes a per-user installation, even when the account is an administrator. Do not
+            run it as SYSTEM: the application would be installed in the profile of the SYSTEM account.
           </li>
           <li>
-            If a per-machine installation already exists on the computer, the per-user installation is impossible: the
-            MSI updates the per-machine installation when the account is an administrator, otherwise the command fails
-            for lack of administrator rights.
+            If a per-machine installation already exists on the computer, the per-user installation is refused (exit
+            code 1603): update the per-machine installation with {machineMsiFileName}.
           </li>
         </ul>
       </details>
 
       <details className={styles.scenario}>
         <summary><h3>Update the existing installation, keeping its configuration</h3></summary>
-        <p>Without any property, the MSI updates the existing installation and keeps:</p>
+        <p>
+          Run the command of the scenario matching the mode of the existing installation ({machineMsiFileName} for a
+          per-machine installation, {userMsiFileName} for a per-user installation), without any property. The MSI
+          updates the existing installation and keeps:
+        </p>
         <ul className={styles.ul}>
-          <li>its scope (per-machine or per-user) and its folder;</li>
+          <li>its folder;</li>
           <li>
             the values of <code>PROCONFIGURL</code> and <code>AUTO_UPDATE</code> used for the existing installation;
           </li>
           <li>the shortcuts and the pins (a shortcut deleted by the user is not created again).</li>
         </ul>
-        <ScenarioCommands commands={scenarioUpdateCommand} />
         <div className={styles.downloadDiffs}>
           <strong>
             <PlatformWarningIcon />
             Beware of per-user installations
           </strong>
           <p>
-            Run as SYSTEM or under another administrator account, this command does not see the per-user installations:
-            it then makes a per-machine installation, which replaces the per-user installations of the computer (their
-            data is kept). To update a per-user installation, run the command in the session of the user concerned.
+            A per-user installation is updated in the session of the user concerned. Run as SYSTEM or under another
+            account, {userMsiFileName} does not see it. {machineMsiFileName}, on the other hand, replaces the per-user
+            installations of the computer with a per-machine installation (their data is kept).
           </p>
         </div>
         <ul className={styles.ul}>
@@ -681,7 +713,7 @@ function ENWindowsScriptDeployment() {
         </p>
         <ol className={styles.ul}>
           <li>
-            Put <code>UpSignOn-latest-installer.msi</code> on a share readable by the computer accounts (“Domain
+            Put <code>{machineMsiFileName}</code> on a share readable by the computer accounts (“Domain
             Computers” group).
           </li>
           <li>Adapt the constants at the top of the script below and save it as UTF-8 with BOM.</li>

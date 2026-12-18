@@ -4,7 +4,15 @@ import styles from "./page.module.css";
 import { LinkToAnchor } from "../../components/linkToAnchor/linkToAnchor";
 import { localizedLink } from "../../components/localizedLink/LocalizedLink";
 import { allMsiVersions } from "../../resources/release-notes/app/versionList";
-import { anchors, AnchorRef } from "./shared";
+import {
+  anchors,
+  AnchorRef,
+  machineMsiDownloadUrl,
+  machineMsiFileName,
+  ScopedMsiVersionList,
+  userMsiDownloadUrl,
+  userMsiFileName,
+} from "./shared";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const template = {
@@ -53,25 +61,52 @@ function FRWindowsAllDownloadPage() {
       <h2>
         <LinkToAnchor id={anchors.downloads}>Téléchargement</LinkToAnchor>
       </h2>
+      <p>
+        <strong>PC 64 bits uniquement.</strong> Version actuelle : {allMsiVersions[0]}. Deux programmes d’installation
+        sont disponibles, selon que l’application est installée pour vous seul ou pour tous les utilisateurs de
+        l’ordinateur.
+      </p>
       <div className={styles.recommendation}>
+        <h3>Installation pour votre compte (recommandée)</h3>
         <p>
-          <Link
-            href="https://app.upsignon.eu/downloads/UpSignOn-latest-installer.msi"
-            download
-            className={styles.buttonLink}
-          >
-            Télécharger UpSignOn-latest-installer.msi
+          <Link href={userMsiDownloadUrl} download className={styles.buttonLink}>
+            Télécharger {userMsiFileName}
           </Link>
         </p>
         <p>
-          <strong>PC 64 bits uniquement.</strong> Version actuelle : {allMsiVersions[0]}
+          <strong>Aucun droit administrateur nécessaire.</strong> UpSignOn est installé dans votre profil Windows
+          uniquement. Double-cliquez sur le fichier, acceptez la licence puis cliquez sur « Installer ».
+        </p>
+        <ScopedMsiVersionList suffix="user-installer" summary="Toutes les versions" />
+      </div>
+      <div className={styles.recommendation}>
+        <h3>Installation pour tous les utilisateurs de l’ordinateur</h3>
+        <p>
+          <Link href={machineMsiDownloadUrl} download className={styles.buttonLink}>
+            Télécharger {machineMsiFileName}
+          </Link>
         </p>
         <p>
-          Double-cliquez sur le fichier pour lancer l’assistant d’installation. Il vous laisse choisir une installation
-          pour tous les utilisateurs de l’ordinateur ou pour vous seul, le dossier d’installation et les raccourcis. Le
-          même fichier permet un <AnchorRef to={localizedLink("fr", "/downloads/windows/script-deployment")}>déploiement par script</AnchorRef> (GPO).
+          <strong>Droits administrateur nécessaires</strong> : Windows les demande au moment d’installer (invite UAC
+          standard, également accordée par les outils de gestion des privilèges comme Admin by Request). Une seule
+          installation pour tous les comptes de l’ordinateur ; elle remplace les installations faites pour un seul
+          utilisateur, dont les données sont conservées. C’est le programme d’installation à utiliser pour un{" "}
+          <AnchorRef to={localizedLink("fr", "/downloads/windows/script-deployment")}>déploiement par script</AnchorRef>{" "}
+          (GPO, Intune, SCCM).
         </p>
+        <ScopedMsiVersionList suffix="machine-installer" summary="Toutes les versions" />
       </div>
+      <p>
+        Les données de l’application restent propres à chaque utilisateur, quel que soit le mode d’installation. Si
+        UpSignOn est déjà installé pour tous les utilisateurs de l’ordinateur, l’installation pour votre compte est
+        refusée : mettez à jour l’installation existante avec {machineMsiFileName}.
+      </p>
+      <p>
+        Une installation pour tous les utilisateurs faite avec l’ancien programme d’installation (version 7.20 ou
+        antérieure) peut ne pas réussir sa mise à jour automatique quand les droits d’administrateur sont accordés par
+        un outil de gestion des privilèges (Admin by Request…) : un message le signale. Installez alors une fois{" "}
+        {machineMsiFileName} à la main ; les mises à jour suivantes seront de nouveau automatiques.
+      </p>
 
       <div className={styles.pageLinks}>
         <Link className={styles.pageLink} href={localizedLink("fr", "/downloads/windows/script-deployment")}>
@@ -80,7 +115,10 @@ function FRWindowsAllDownloadPage() {
         </Link>
         <Link className={styles.pageLink} href={localizedLink("fr", "/downloads/windows/deprecated")}>
           <strong>Modes d’installation dépréciés</strong>
-          <span>Microsoft Store, msixbundle, anciens MSI et scripts historiques, toujours livrés mais dépréciés.</span>
+          <span>
+            Microsoft Store, msixbundle, anciens MSI (dont UpSignOn-latest-installer.msi, installation au choix) et
+            scripts historiques, toujours livrés mais dépréciés.
+          </span>
         </Link>
         <Link className={styles.pageLink} href={localizedLink("fr", "/downloads/windows/uninstall")}>
           <strong>Désinstallation</strong>
@@ -104,25 +142,50 @@ function ENWindowsAllDownloadPage() {
       <h2>
         <LinkToAnchor id={anchors.downloads}>Download</LinkToAnchor>
       </h2>
+      <p>
+        <strong>64-bit PC only.</strong> Current version: {allMsiVersions[0]}. Two installers are available, depending
+        on whether the application is installed for you only or for all the users of the computer.
+      </p>
       <div className={styles.recommendation}>
+        <h3>Installation for your account (recommended)</h3>
         <p>
-          <Link
-            href="https://app.upsignon.eu/downloads/UpSignOn-latest-installer.msi"
-            download
-            className={styles.buttonLink}
-          >
-            Download UpSignOn-latest-installer.msi
+          <Link href={userMsiDownloadUrl} download className={styles.buttonLink}>
+            Download {userMsiFileName}
           </Link>
         </p>
         <p>
-          <strong>64-bit PC only.</strong> Current version: {allMsiVersions[0]}
+          <strong>No administrator rights needed.</strong> UpSignOn is installed in your Windows profile only.
+          Double-click the file, accept the license, then click “Install”.
+        </p>
+        <ScopedMsiVersionList suffix="user-installer" summary="All versions" />
+      </div>
+      <div className={styles.recommendation}>
+        <h3>Installation for all the users of the computer</h3>
+        <p>
+          <Link href={machineMsiDownloadUrl} download className={styles.buttonLink}>
+            Download {machineMsiFileName}
+          </Link>
         </p>
         <p>
-          Double-click the file to launch the installation wizard. It lets you choose an installation for all the users
-          of the computer or for yourself only, the installation folder and the shortcuts. The same file can be used for
-          a <AnchorRef to={localizedLink("en", "/downloads/windows/script-deployment")}>scripted deployment</AnchorRef> (GPO).
+          <strong>Administrator rights needed</strong>: Windows asks for them when installing (standard UAC prompt, also
+          granted by privilege management tools such as Admin by Request). A single installation for every account of
+          the computer; it replaces the installations made for a single user, whose data is kept. This is the installer
+          to use for a{" "}
+          <AnchorRef to={localizedLink("en", "/downloads/windows/script-deployment")}>scripted deployment</AnchorRef>{" "}
+          (GPO, Intune, SCCM).
         </p>
+        <ScopedMsiVersionList suffix="machine-installer" summary="All versions" />
       </div>
+      <p>
+        The application data stays specific to each user, whatever the installation mode. If UpSignOn is already
+        installed for all the users of the computer, the installation for your account is refused: update the existing
+        installation with {machineMsiFileName}.
+      </p>
+      <p>
+        An installation for all users made with the former installer (version 7.20 or earlier) may fail to update
+        automatically when administrator rights are granted by a privilege management tool (Admin by Request…): a
+        message says so. Then install {machineMsiFileName} once by hand; later updates will be automatic again.
+      </p>
 
       <div className={styles.pageLinks}>
         <Link className={styles.pageLink} href={localizedLink("en", "/downloads/windows/script-deployment")}>
@@ -131,7 +194,10 @@ function ENWindowsAllDownloadPage() {
         </Link>
         <Link className={styles.pageLink} href={localizedLink("en", "/downloads/windows/deprecated")}>
           <strong>Deprecated installation modes</strong>
-          <span>Microsoft Store, msixbundle, legacy MSIs and historical scripts, still delivered but deprecated.</span>
+          <span>
+            Microsoft Store, msixbundle, legacy MSIs (including UpSignOn-latest-installer.msi, choice of the
+            installation mode) and historical scripts, still delivered but deprecated.
+          </span>
         </Link>
         <Link className={styles.pageLink} href={localizedLink("en", "/downloads/windows/uninstall")}>
           <strong>Uninstallation</strong>

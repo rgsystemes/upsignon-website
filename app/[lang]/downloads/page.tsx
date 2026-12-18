@@ -14,6 +14,7 @@ import Image from "next/image";
 import { Metadata } from "next";
 import Link from "next/link";
 import { localizedLink } from "../components/localizedLink/LocalizedLink";
+import { userMsiDownloadUrl } from "./windows/shared";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;
@@ -78,7 +79,7 @@ export default async function Page({ params }: { params: Promise<{ lang: string 
               <td>
                 <Link
                   className={styles.buttonLink}
-                  href="https://app.upsignon.eu/downloads/UpSignOn-latest-installer.msi"
+                  href={userMsiDownloadUrl}
                   download
                 >
                   {t.downloads.downloadAction}

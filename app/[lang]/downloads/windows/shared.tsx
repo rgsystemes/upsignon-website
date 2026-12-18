@@ -231,25 +231,42 @@ export const msiMigrationScript2 = `Start-Process \\\\srv\\partages$\\xxx\\UpSig
 // First version of the new MSI packages (WiX). Up to 7.20.2, the MSIs were built with Advanced Installer.
 export const firstNewMsiVersion = "7.21.0";
 
+// First version published as two MSIs with a fixed installation scope (user-installer / machine-installer). Before it,
+// UpSignOn-latest-installer.msi let the user choose the scope; it is still published (for the existing installations
+// and deployment scripts), but no longer offered.
+export const firstScopedMsiVersion = "7.21.1";
+
+export const userMsiFileName = "UpSignOn-latest-user-installer.msi";
+export const machineMsiFileName = "UpSignOn-latest-machine-installer.msi";
+export const userMsiDownloadUrl = `https://app.upsignon.eu/downloads/${userMsiFileName}`;
+export const machineMsiDownloadUrl = `https://app.upsignon.eu/downloads/${machineMsiFileName}`;
+
+// Numeric comparison of "x.y.z" versions.
+export function isVersionBefore(version: string, reference: string): boolean {
+  const a = version.split(".").map(Number);
+  const b = reference.split(".").map(Number);
+  for (let i = 0; i < Math.max(a.length, b.length); i++) {
+    if ((a[i] ?? 0) !== (b[i] ?? 0)) return (a[i] ?? 0) < (b[i] ?? 0);
+  }
+  return false;
+}
+
+// Versions published as user-installer / machine-installer MSIs, most recent first.
+export const scopedMsiVersions = allMsiVersions.filter((v) => !isVersionBefore(v, firstScopedMsiVersion));
+
 // Installation commands of the scripted deployment scenarios (same commands on the FR and EN pages).
 // Two variants: cmd expands %TEMP%; PowerShell does not (it needs $env:TEMP) and returns before
 // msiexec ends unless its output is piped, which also fills $LASTEXITCODE.
-const msiBase = "msiexec /i UpSignOn-latest-installer.msi /qn";
 const logCmd = String.raw`/l*v "%TEMP%\UpSignOn-install.log"`;
 const logPs = String.raw`/l*v "$env:TEMP\UpSignOn-install.log" | Out-Null`;
 const logMachine = String.raw`/l*v "C:\Windows\Temp\UpSignOn-install.log"`;
 export const scenarioMachineCommand = {
-  cmd: `${msiBase} ALLUSERS=1 ${logMachine}`,
-  powershell: `${msiBase} ALLUSERS=1 ${logMachine} | Out-Null`,
+  cmd: `msiexec /i ${machineMsiFileName} /qn ${logMachine}`,
+  powershell: `msiexec /i ${machineMsiFileName} /qn ${logMachine} | Out-Null`,
 };
-// ALLUSERS=2 MSIINSTALLPERUSER=1: per-user installation whatever the account (no dependence on the elevation).
 export const scenarioUserCommand = {
-  cmd: `${msiBase} ALLUSERS=2 MSIINSTALLPERUSER=1 ${logCmd}`,
-  powershell: `${msiBase} ALLUSERS=2 MSIINSTALLPERUSER=1 ${logPs}`,
-};
-export const scenarioUpdateCommand = {
-  cmd: `${msiBase} ${logCmd}`,
-  powershell: `${msiBase} ${logPs}`,
+  cmd: `msiexec /i ${userMsiFileName} /qn ${logCmd}`,
+  powershell: `msiexec /i ${userMsiFileName} /qn ${logPs}`,
 };
 
 export function ScenarioCommands({ commands }: { commands: { cmd: string; powershell: string } }) {
@@ -266,8 +283,8 @@ export const gpoInstallScriptFR = String.raw`# Script de démarrage d'ordinateur
 #############################################
 # CONSTANTES A ADAPTER SELON VOTRE CONTEXTE #
 #############################################
-# UpSignOn-latest-installer.msi, sur un partage lisible par les comptes ordinateurs ("Ordinateurs du domaine")
-$msiPath = "\\srv\partage$\UpSignOn\UpSignOn-latest-installer.msi"
+# UpSignOn-latest-machine-installer.msi, sur un partage lisible par les comptes ordinateurs ("Ordinateurs du domaine")
+$msiPath = "\\srv\partage$\UpSignOn\UpSignOn-latest-machine-installer.msi"
 
 # URL de configuration de votre banque (laisser vide pour ne pas la pré-configurer)
 # $proConfigUrl = "https://pro.upsignon.eu/<bank-uuid>"
@@ -327,7 +344,7 @@ if ($installedVersion -and $installedVersion -ge $msiVersion) {
     exit 0
 }
 
-$arguments = '/i "{0}" /qn /norestart ALLUSERS=1 AUTO_UPDATE={1} CREATE_STARTMENU_SHORTCUT={2} CREATE_DESKTOP_SHORTCUT={3} /l*v "{4}"' -f $msiPath, $autoUpdate, $startMenuShortcut, $desktopShortcut, $logPath
+$arguments = '/i "{0}" /qn /norestart AUTO_UPDATE={1} CREATE_STARTMENU_SHORTCUT={2} CREATE_DESKTOP_SHORTCUT={3} /l*v "{4}"' -f $msiPath, $autoUpdate, $startMenuShortcut, $desktopShortcut, $logPath
 if ($proConfigUrl) {
     $arguments += ' PROCONFIGURL="{0}"' -f $proConfigUrl
 }
@@ -348,8 +365,8 @@ export const gpoInstallScriptEN = String.raw`# Computer startup script (GPO): ru
 ######################################
 # CONSTANTS TO ADAPT TO YOUR CONTEXT #
 ######################################
-# UpSignOn-latest-installer.msi, on a share readable by the computer accounts ("Domain Computers")
-$msiPath = "\\srv\share$\UpSignOn\UpSignOn-latest-installer.msi"
+# UpSignOn-latest-machine-installer.msi, on a share readable by the computer accounts ("Domain Computers")
+$msiPath = "\\srv\share$\UpSignOn\UpSignOn-latest-machine-installer.msi"
 
 # Configuration URL of your bank (leave empty not to pre-configure it)
 # $proConfigUrl = "https://pro.upsignon.eu/<bank-uuid>"
@@ -409,7 +426,7 @@ if ($installedVersion -and $installedVersion -ge $msiVersion) {
     exit 0
 }
 
-$arguments = '/i "{0}" /qn /norestart ALLUSERS=1 AUTO_UPDATE={1} CREATE_STARTMENU_SHORTCUT={2} CREATE_DESKTOP_SHORTCUT={3} /l*v "{4}"' -f $msiPath, $autoUpdate, $startMenuShortcut, $desktopShortcut, $logPath
+$arguments = '/i "{0}" /qn /norestart AUTO_UPDATE={1} CREATE_STARTMENU_SHORTCUT={2} CREATE_DESKTOP_SHORTCUT={3} /l*v "{4}"' -f $msiPath, $autoUpdate, $startMenuShortcut, $desktopShortcut, $logPath
 if ($proConfigUrl) {
     $arguments += ' PROCONFIGURL="{0}"' -f $proConfigUrl
 }
@@ -603,8 +620,27 @@ export function AnchorRef({ id, to, children }: { id?: string; to?: string; chil
   return <a href={`${to ?? ""}${id ? `#${id}` : ""}`}>{children}</a>;
 }
 
-// MSI variants of the legacy table, in the order of its columns.
+// MSI variants of the legacy table, in the order of its columns. Still published for every version (they update the
+// installations they made), but replaced by the user-installer / machine-installer MSIs from firstScopedMsiVersion on.
 export const legacyMsiSuffixes = ["installer", "silent-installer", "silent-user-installer"];
+
+// Every version of the user-installer or machine-installer MSI.
+export function ScopedMsiVersionList({ suffix, summary }: { suffix: "user-installer" | "machine-installer"; summary: string }) {
+  return (
+    <details className={styles.versionList}>
+      <summary>{summary}</summary>
+      <ul>
+        {scopedMsiVersions.map((v) => (
+          <li key={v}>
+            <Link download href={`https://app.upsignon.eu/downloads/windows-msi/UpSignOn-${v}-${suffix}.msi`}>
+              {v}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}
 
 export function LegacyMsiLinks({ label }: { label: string }) {
   return (
